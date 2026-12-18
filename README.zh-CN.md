@@ -28,14 +28,14 @@
 ## 技术栈
 
 - [Node.js](https://nodejs.org/) + [pnpm](https://pnpm.io/),版本锁定在 [`mise.toml`](./mise.toml)
-- [Pi Coding Agent](https://github.com/earendil-works/pi) `^1.6.1` —— 宿主本体、扩展 API 与 `@earendil-works/pi-tui`
+- [Pi Coding Agent](https://github.com/earendil-works/pi) `^1.10.0` —— 宿主本体、扩展 API 与 `@earendil-works/pi-tui`
 - TypeScript strict(`target: ES2024`,`module: NodeNext`)
 - [Biome](https://biomejs.dev/) 负责 lint 与格式化
 - [Vitest](https://vitest.dev/) 作为测试运行器
 
 ## 安装
 
-前置条件:Pi `1.6.1` 或更高版本,且已可用。本包直接从源码加载,安装前不需要任何构建。
+需要 Pi `1.6.1` 或更高版本。开发环境的锁文件固定使用 Pi `1.10.0`。本包直接从源码加载,安装前不需要任何构建。
 
 ```bash
 pi install git:github.com/<owner>/xpi-session-naming@<ref>
@@ -108,7 +108,7 @@ pnpm install
 开发期运行扩展有两种方式:
 
 ```bash
-pi -e ./src/index.ts                 # 冒烟:只加载一次,仅本次运行,不写配置
+pnpm exec pi -ne -e ./src/index.ts   # 冒烟:只加载一次,仅本次运行,不写配置
 ```
 
 ```bash

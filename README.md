@@ -27,14 +27,14 @@ It also stays inside its lane: an extension is a plugin loaded into the Pi main 
 ## Tech stack
 
 - [Node.js](https://nodejs.org/) + [pnpm](https://pnpm.io/), versions pinned in [`mise.toml`](./mise.toml)
-- [Pi Coding Agent](https://github.com/earendil-works/pi) `^1.6.1` — the host, its extension API, and `@earendil-works/pi-tui`
+- [Pi Coding Agent](https://github.com/earendil-works/pi) `^1.10.0` — the host, its extension API, and `@earendil-works/pi-tui`
 - TypeScript strict (`target: ES2024`, `module: NodeNext`)
 - [Biome](https://biomejs.dev/) for lint and format
 - [Vitest](https://vitest.dev/) as the test runner
 
 ## Install
 
-Requires Pi `1.6.1` or newer, and a working Pi installation. The package is loaded straight from source, so there is nothing to build first.
+Requires Pi `1.6.1` or newer. The development lockfile pins Pi `1.10.0`. The package is loaded straight from source, so there is nothing to build first.
 
 ```bash
 pi install git:github.com/<owner>/xpi-session-naming@<ref>
@@ -107,7 +107,7 @@ All three must pass before committing. Run `pnpm -w run lint` explicitly at the 
 Two ways to run the extension while working on it:
 
 ```bash
-pi -e ./src/index.ts                 # smoke test: load once, current run only
+pnpm exec pi -ne -e ./src/index.ts   # smoke test: load once, current run only
 ```
 
 ```bash
