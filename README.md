@@ -13,7 +13,7 @@
 
 ## Why
 
-Every session you open starts untitled, so a day of work leaves a list of indistinguishable entries and the conversation you had an hour ago is unreachable. This extension names a session the moment its first real exchange settles — e.g. `[deepseek-v4.1-flash] - 订阅页埋点梳理` — then gets out of the way. It watches the `agent_settled` event, decides whether the turn was worth naming, asks one isolated completion on the configured topic model (default `mimo-v2.6-flash`) for a topic, validates the answer, and writes the name exactly once. A manual rename always wins, a failure never disturbs the conversation, and the session's active model is never touched.
+Every session you open starts untitled, so a day of work leaves a list of indistinguishable entries and the conversation you had an hour ago is unreachable. This extension names a session the moment its first real exchange settles — e.g. `ds-v4f:订阅页埋点梳理` — then gets out of the way. It watches the `agent_settled` event, decides whether the turn was worth naming, asks one isolated completion on the configured topic model (default `mimo-v2.6-flash`) for a topic, validates the answer, and writes the name exactly once. A manual rename always wins, a failure never disturbs the conversation, and the session's active model is never touched.
 
 Every extension in this repository starts from the same four rules:
 
@@ -27,14 +27,14 @@ It also stays inside its lane: an extension is a plugin loaded into the Pi main 
 ## Tech stack
 
 - [Node.js](https://nodejs.org/) + [pnpm](https://pnpm.io/), versions pinned in [`mise.toml`](./mise.toml)
-- [Pi Coding Agent](https://github.com/earendil-works/pi) `^1.10.0` — the host, its extension API, and `@earendil-works/pi-tui`
+- [Pi Coding Agent](https://github.com/earendil-works/pi) `^1.11.0` — the host, its extension API, and `@earendil-works/pi-tui`
 - TypeScript strict (`target: ES2024`, `module: NodeNext`)
 - [Biome](https://biomejs.dev/) for lint and format
 - [Vitest](https://vitest.dev/) as the test runner
 
 ## Install
 
-Requires Pi `1.6.1` or newer. The development lockfile pins Pi `1.10.0`. The package is loaded straight from source, so there is nothing to build first.
+Requires Pi `1.6.1` or newer. The development lockfile pins Pi `1.11.0`. The package is loaded straight from source, so there is nothing to build first.
 
 ```bash
 pi install git:github.com/<owner>/xpi-session-naming@<ref>
@@ -67,7 +67,7 @@ Package-level debugging uses npm or git remote sources on purpose: a local-path 
 ### How a session gets named
 
 - **Trigger** — every completed user turn (`agent_settled`). A meaningful first turn (more than 10 code points, slash commands excluded) names the session immediately; a trivial first turn (`hello`, `/command`) waits for the second completed turn.
-- **Name format** — `[<primary-model-id>] - <topic>`. The provider prefix of the model id is stripped; the topic is a validated single-line Simplified Chinese phrase (requested ≤ 20 characters, accepted ≤ 30).
+- **Name format** — `<model-abbreviation>:<topic>`. Known model families abbreviate to short codes (`deepseek-v4.1-flash` → `ds-v4f`); unlisted models fall back to segment initials, and the provider prefix is always stripped. The topic is a validated single-line Simplified Chinese phrase (requested ≤ 12 characters, accepted ≤ 16).
 - **Topic model** — candidates are tried in order: the model chosen with `/xpi-session-naming models`, then `mimo-v2.6-flash` on any configured provider, then the conversation's primary model as the last resort. 15s timeout per attempt, carrying only the first two user messages (500 code points each). A stored choice wins only while its provider still exists and has configured auth, and a candidate that fails only moves the attempt to the next one.
 - **Guards** — the automatic path never overwrites an existing name (checked before and after the model call); a manual `/xpi-session-rename` always may. Only one attempt runs at a time, and topic models are invoked through `ctx.modelRegistry.streamSimple()`, so generating a name can neither switch the conversation's model nor touch settings. The session id is passed along with each request, which is what lets session-aware endpoints (OpenCode accepts a request only with its `x-opencode-session` header) route the call at all.
 - **Failure boundary** — every failure is returned as data together with its cause — no usable model, a provider error, a timeout, an empty or unusable answer — and reported with one `ctx.ui.notify` warning per cause per session. The only text ever quoted is the provider's own error message; prompt and topic text never appear. A retryable failure points at `/xpi-session-rename`, which falls back to the conversation model. Unexpected exceptions are swallowed, and naming never blocks or alters the conversation.
@@ -127,7 +127,7 @@ ln -s "$(pwd)" ~/.pi/agent/extensions/xpi-session-naming   # live loop: /reload 
     ├── index.ts               # Extension entrypoint (register function, `agent_settled` hook)
     ├── naming-run.ts          # One naming attempt per run: guards, outcome
     ├── naming-eligibility.ts  # Turn classification and naming decision
-    ├── session-name.ts        # `[model-id] - topic` composition
+    ├── session-name.ts        # `<abbreviation>:topic` composition
     ├── topic-model.ts         # Isolated topic completion via `ctx.modelRegistry`
     ├── topic-model-config.ts  # `<agent-dir>/xpi-session-naming.json` read/write
     ├── topic-text.ts          # Prompt construction and topic validation

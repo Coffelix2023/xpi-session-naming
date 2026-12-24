@@ -7,7 +7,7 @@
  * unusable response leaves the session unnamed instead of storing junk.
  */
 /** Upper bound for an accepted topic, in code points. */
-export const TOPIC_MAX_LENGTH = 30;
+export const TOPIC_MAX_LENGTH = 16;
 /** Relevant user messages sent to the topic model: the first and the second. */
 export const MAX_CONTEXT_MESSAGES = 2;
 /** Manual rename reads the newest messages instead, so a long session still has a topic. */
@@ -21,7 +21,7 @@ const INSTRUCTIONS = [
   "",
   "要求：",
   // biome-ignore lint/security/noSecrets: prompt prose, not a credential
-  "- 只输出主题本身：简体中文，不超过 20 个字",
+  "- 只输出主题本身：简体中文，不超过 12 个字",
   "- 不要解释、不要引号、不要 Markdown、不要换行、不要序号",
   "- 不要复述消息原文",
 ].join("\n");

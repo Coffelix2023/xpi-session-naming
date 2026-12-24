@@ -319,7 +319,7 @@ describe("xpiSessionNaming wiring", () => {
     expect(requested).toEqual([
       CHOSEN_MODEL_ID,
     ]);
-    expect(pi.sessionName()).toBe(`[${PRIMARY_MODEL_ID}] - 登录失败排查`);
+    expect(pi.sessionName()).toBe(`ds-v4f:登录失败排查`);
   });
 
   it("falls back to the default topic model when the stored one is gone", async () => {
@@ -395,7 +395,7 @@ describe("xpiSessionNaming wiring", () => {
       }),
     );
 
-    expect(pi.sessionName()).toBe(`[${PRIMARY_MODEL_ID}] - 登录失败排查`);
+    expect(pi.sessionName()).toBe(`ds-v4f:登录失败排查`);
     expect(pi.sessionName()).not.toContain(TOPIC_MODEL_ID);
     expect(requested).toEqual([
       TOPIC_MODEL_ID,
@@ -512,14 +512,14 @@ describe("xpiSessionNaming wiring", () => {
 
     await pi.command("xpi-session-rename")("", ctx);
 
-    expect(pi.sessionName()).toBe(`[${PRIMARY_MODEL_ID}] - 手动重命名会话`);
+    expect(pi.sessionName()).toBe(`ds-v4f:手动重命名会话`);
     expect(ctx.notifies).toEqual([
       {
         message: "正在生成会话名…",
         type: "info",
       },
       {
-        message: `会话已重命名为 [${PRIMARY_MODEL_ID}] - 手动重命名会话`,
+        message: `会话已重命名为 ds-v4f:手动重命名会话`,
         type: "info",
       },
     ]);
@@ -672,6 +672,6 @@ describe("xpiSessionNaming wiring", () => {
       },
       secondCtx,
     );
-    expect(pi.sessionName()).toBe(`[${PRIMARY_MODEL_ID}] - 登录失败排查`);
+    expect(pi.sessionName()).toBe(`ds-v4f:登录失败排查`);
   });
 });

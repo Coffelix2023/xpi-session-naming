@@ -68,7 +68,7 @@ describe("session name persistence", () => {
   it("stores the name through Pi's session state and keeps it across a reload", async () => {
     const { cwd, sessionDir } = isolatedProject();
     const manager = createSession(cwd, sessionDir, MEANINGFUL_REQUEST);
-    const expected = `[${PRIMARY_MODEL_ID}] - ${DEFAULT_TOPIC}`;
+    const expected = `ds-v4f:${DEFAULT_TOPIC}`;
 
     const outcome = await createNamer()(
       sessionRequest(manager, fakeRegistry().registry),
@@ -114,9 +114,9 @@ describe("session name persistence", () => {
 
     expect(outcome).toEqual({
       model: `MIMO/${TOPIC_MODEL_ID}`,
-      name: `[${PRIMARY_MODEL_ID}] - ${DEFAULT_TOPIC}`,
+      name: `ds-v4f:${DEFAULT_TOPIC}`,
       status: "named",
     });
-    expect(reopened.getSessionName()).toBe(`[${PRIMARY_MODEL_ID}] - ${DEFAULT_TOPIC}`);
+    expect(reopened.getSessionName()).toBe(`ds-v4f:${DEFAULT_TOPIC}`);
   });
 });

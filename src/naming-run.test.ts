@@ -68,13 +68,13 @@ describe("createNamer", () => {
 
     expect(outcome).toEqual({
       model: `MIMO/${TOPIC_MODEL_ID}`,
-      name: `[${PRIMARY_MODEL_ID}] - 登录失败排查`,
+      name: `ds-v4f:登录失败排查`,
       status: "named",
     });
     expect(names).toEqual([
-      `[${PRIMARY_MODEL_ID}] - 登录失败排查`,
+      `ds-v4f:登录失败排查`,
     ]);
-    expect(names[0]).toContain(`[${PRIMARY_MODEL_ID}] - `);
+    expect(names[0]).toContain(`ds-v4f:`);
     expect(names[0]).not.toContain(TOPIC_MODEL_ID);
     // The topic request goes to the topic model, not to the primary model.
     expect(requested).toEqual([
@@ -95,11 +95,11 @@ describe("createNamer", () => {
 
     expect(outcome).toEqual({
       model: `MIMO/${TOPIC_MODEL_ID}`,
-      name: "[deepseek-v4.1-flash] - 登录失败排查",
+      name: "ds-v4f:登录失败排查",
       status: "named",
     });
     expect(names).toEqual([
-      "[deepseek-v4.1-flash] - 登录失败排查",
+      "ds-v4f:登录失败排查",
     ]);
   });
 
@@ -142,7 +142,7 @@ describe("createNamer", () => {
     );
     expect(afterSecond).toEqual({
       model: `MIMO/${TOPIC_MODEL_ID}`,
-      name: `[${PRIMARY_MODEL_ID}] - 登录失败排查`,
+      name: `ds-v4f:登录失败排查`,
       status: "named",
     });
     expect(names).toHaveLength(1);
@@ -205,7 +205,7 @@ describe("createNamer", () => {
 
     expect(first).toEqual({
       model: `MIMO/${TOPIC_MODEL_ID}`,
-      name: `[${PRIMARY_MODEL_ID}] - 登录失败排查`,
+      name: `ds-v4f:登录失败排查`,
       status: "named",
     });
     expect(second).toEqual({
@@ -349,7 +349,7 @@ describe("createNamer", () => {
 
     expect(outcome).toEqual({
       model: `CMD-PRO/${PRIMARY_MODEL_ID}`,
-      name: `[${PRIMARY_MODEL_ID}] - 登录失败排查`,
+      name: `ds-v4f:登录失败排查`,
       status: "named",
     });
     expect(requested).toEqual([
@@ -357,7 +357,7 @@ describe("createNamer", () => {
       PRIMARY_MODEL_ID,
     ]);
     expect(names).toEqual([
-      `[${PRIMARY_MODEL_ID}] - 登录失败排查`,
+      `ds-v4f:登录失败排查`,
     ]);
   });
 
@@ -400,11 +400,11 @@ describe("createNamer", () => {
 
     expect(outcome).toEqual({
       model: `MIMO/${TOPIC_MODEL_ID}`,
-      name: `[${PRIMARY_MODEL_ID}] - 手动重命名会话`,
+      name: `ds-v4f:手动重命名会话`,
       status: "named",
     });
     expect(names).toEqual([
-      `[${PRIMARY_MODEL_ID}] - 手动重命名会话`,
+      `ds-v4f:手动重命名会话`,
     ]);
     expect(requested).toEqual([
       TOPIC_MODEL_ID,
@@ -522,7 +522,7 @@ describe("createNamer", () => {
     );
     expect(named.status).toBe("named");
     expect(names).toEqual([
-      `[${PRIMARY_MODEL_ID}] - 新进展情况`,
+      `ds-v4f:新进展情况`,
     ]);
 
     // The retry re-prompts from the newest turns, not the failed first turns.
