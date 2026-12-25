@@ -89,6 +89,30 @@ export default function xpiSessionNaming(pi: ExtensionAPI): void {
       // Scheduling a name must never disturb the conversation.
     }
   });
+
+  // Pi itself writes `π - <name> - <cwd>` as the terminal title; the stored
+  // name is already short, so put the bare name back. On rename the host
+  // writes first (`_emit` before extension handlers), so this lands last.
+  pi.on("session_info_changed", (event, ctx) => {
+    if (ctx.mode === "tui" && event.name !== undefined) {
+      ctx.ui.setTitle(event.name);
+    }
+  });
+  pi.on("session_start", (_event, ctx) => {
+    if (ctx.mode !== "tui" || pi.getSessionName() === undefined) {
+      return;
+    }
+    // Rebind writes the host title after `session_start` handlers return;
+    // a timer tick lands after that synchronous write.
+    // shortcut: relies on the host's post-bind title write staying
+    // synchronous (rebindCurrentSession, pi-coding-agent 1.11.0).
+    setTimeout(() => {
+      const name = pi.getSessionName();
+      if (name !== undefined) {
+        ctx.ui.setTitle(name);
+      }
+    }, 0);
+  });
 }
 
 /**

@@ -107,6 +107,7 @@ function mockCtx(options: {
     message: string;
     type?: string;
   }[] = [];
+  const titles: string[] = [];
   return {
     hasUI: options.hasUI ?? true,
     mode: options.mode ?? "tui",
@@ -119,6 +120,7 @@ function mockCtx(options: {
     modelRegistry: options.registry ?? fakeRegistry().registry,
     notifies,
     scopedModels: [],
+    titles,
     sessionManager: {
       getBranch: () => options.branch ?? [],
       getSessionId: () => "test-session",
@@ -130,6 +132,9 @@ function mockCtx(options: {
           message,
           type,
         });
+      },
+      setTitle: (title: string) => {
+        titles.push(title);
       },
     },
   };
@@ -182,12 +187,14 @@ function useAgentDir(config?: string): string {
 }
 
 describe("xpiSessionNaming wiring", () => {
-  it("registers a single agent_settled hook", () => {
+  it("registers the naming and terminal-title hooks", () => {
     const pi = load();
     expect([
       ...pi.hooks.keys(),
     ]).toEqual([
       "agent_settled",
+      "session_info_changed",
+      "session_start",
     ]);
   });
 
@@ -673,5 +680,78 @@ describe("xpiSessionNaming wiring", () => {
       secondCtx,
     );
     expect(pi.sessionName()).toBe(`ds-v4f:登录失败排查`);
+  });
+});
+
+describe("terminal title", () => {
+  it("writes the bare session name on session_info_changed", async () => {
+    const pi = load();
+    const ctx = mockCtx({});
+    await pi.handler("session_info_changed")(
+      {
+        name: "cop5.5:创作大师图像生成接入分析",
+        type: "session_info_changed",
+      },
+      ctx,
+    );
+    expect(ctx.titles).toEqual([
+      "cop5.5:创作大师图像生成接入分析",
+    ]);
+  });
+
+  it("leaves the host title alone when cleared or outside TUI", async () => {
+    const pi = load();
+    const cleared = mockCtx({});
+    await pi.handler("session_info_changed")(
+      {
+        name: undefined,
+        type: "session_info_changed",
+      },
+      cleared,
+    );
+    const rpc = mockCtx({
+      mode: "rpc",
+    });
+    await pi.handler("session_info_changed")(
+      {
+        name: "ds-v4f:主题",
+        type: "session_info_changed",
+      },
+      rpc,
+    );
+    expect(cleared.titles).toEqual([]);
+    expect(rpc.titles).toEqual([]);
+  });
+
+  it("restores the bare name deferred on session_start when already named", async () => {
+    const pi = load();
+    pi.api.setSessionName("ds-v4f:已命名会话");
+    const ctx = mockCtx({});
+    await pi.handler("session_start")(
+      {
+        reason: "resume",
+        type: "session_start",
+      },
+      ctx,
+    );
+    expect(ctx.titles).toEqual([]);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    expect(ctx.titles).toEqual([
+      "ds-v4f:已命名会话",
+    ]);
+  });
+
+  it("does not touch the title on session_start when unnamed", async () => {
+    const pi = load();
+    const ctx = mockCtx({});
+    await pi.handler("session_start")(
+      {
+        reason: "startup",
+        type: "session_start",
+      },
+      ctx,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    expect(ctx.titles).toEqual([]);
   });
 });
